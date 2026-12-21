@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Steal an Egg ホップサイト</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef6e9;
+        --bg-dot: #dceccf;
+        --surface: #ffffff;
+        --surface-2: #f4f9ef;
+        --ink: #1c2b18;
+        --ink-soft: #5a6d54;
+        --line: #d5e3c8;
+        --green: #2e9e4f;
+        --green-deep: #1f7a3a;
+        --yolk: #f5b301;
+        --yolk-ink: #4a3400;
+        --red: #d64545;
+        --red-bg: #fdeeee;
+        --shadow: 0 2px 10px rgba(46, 90, 40, 0.10);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1a11;
+          --bg-dot: #1a2c1e;
+          --surface: #1a2a1e;
+          --surface-2: #223626;
+          --ink: #eaf5e4;
+          --ink-soft: #a3bda0;
+          --line: #2e4a33;
+          --green: #3fbf63;
+          --green-deep: #2e9e4f;
+          --yolk: #ffc61a;
+          --yolk-ink: #3d2c00;
+          --red: #ff7b7b;
+          --red-bg: #3a1d1d;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans",
+          "Noto Sans JP", sans-serif;
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--bg-dot) 2.2px, transparent 2.3px);
+        background-size: 26px 26px;
+        color: var(--ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, a.join { font-family: inherit; }
+      button { cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+      .wrap {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 20px 16px 110px;
+      }
+
+      /* ---------- header ---------- */
+      header.hero {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 6px 2px 18px;
+      }
+      .egg { flex: 0 0 auto; width: 64px; height: 64px; }
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(1.45rem, 5.5vw, 2.1rem);
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: 0.01em;
+      }
+      .hero h1 .accent { color: var(--green-deep); }
+      @media (max-width: 560px) {
+        .egg { width: 54px; height: 54px; }
+        .hero h1 .accent { display: block; }
+      }
+      .hero p {
+        margin: 4px 0 0;
+        color: var(--ink-soft);
+        font-size: 0.92rem;
+        font-weight: 500;
+      }
+
+      /* ---------- layout ---------- */
+      .layout { display: grid; gap: 16px; }
+      @media (min-width: 860px) {
+        .layout { grid-template-columns: 330px 1fr; align-items: start; }
+        .panel-controls { position: sticky; top: 16px; }
+        .wrap { padding-bottom: 48px; }
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+
+      /* ---------- controls ---------- */
+      .fetch-btn {
+        width: 100%;
+        min-height: 54px;
+        border: none;
+        border-radius: 14px;
+        background: var(--green);
+        color: #fff;
+        font-size: 1.08rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        box-shadow: 0 4px 0 var(--green-deep);
+        transition: transform 0.06s ease, box-shadow 0.06s ease;
+      }
+      .fetch-btn:active:not(:disabled) {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 var(--green-deep);
+      }
+      .fetch-note {
+        margin: 10px 2px 0;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        line-height: 1.55;
+      }
+
+      .group { margin-top: 20px; }
+      .group-label {
+        font-size: 0.85rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .group-label .hint {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--ink-soft);
+      }
+      .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+      .pill {
+        min-height: 42px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface-2);
+        color: var(--ink);
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+      .pill[aria-pressed="true"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--bg);
+      }
+
+      .history-row {
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1.5px dashed var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .history-row .count { font-size: 0.88rem; font-weight: 700; color: var(--ink-soft); }
+      .reset-btn {
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1.5px solid var(--line);
+        background: transparent;
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+      .reset-btn.confirm {
+        border-color: var(--red);
+        color: var(--red);
+        background: var(--red-bg);
+      }
+
+      /* ---------- stats / status ---------- */
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+      .stats .num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1.05rem;
+        color: var(--green-deep);
+      }
+      .stats .dim { color: var(--ink-soft); font-weight: 500; }
+
+      .error-box {
+        background: var(--red-bg);
+        border: 1.5px solid var(--red);
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 14px;
+      }
+      .error-box .error-title { font-weight: 800; color: var(--red); margin-bottom: 4px; }
+      .error-box .error-text {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .empty {
+        text-align: center;
+        padding: 38px 18px;
+        color: var(--ink-soft);
+      }
+      .empty .big { font-size: 2.4rem; line-height: 1; margin-bottom: 12px; }
+      .empty p { margin: 0; font-weight: 700; line-height: 1.7; }
+      .empty .sub { font-size: 0.88rem; font-weight: 500; margin-top: 6px; }
+
+      /* ---------- server list ---------- */
+      ul.servers { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      li.server {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: var(--surface-2);
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+      }
+      li.server.visited { opacity: 0.45; }
+      .players {
+        flex: 0 0 auto;
+        text-align: center;
+        min-width: 58px;
+      }
+      .players .now {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1.7rem;
+        font-weight: 700;
+        line-height: 1.05;
+      }
+      .players .now.solo { color: var(--green-deep); }
+      .players .cap { font-size: 0.78rem; color: var(--ink-soft); font-weight: 700; }
+      .meta { flex: 1 1 auto; min-width: 0; }
+      .meta .row1 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        font-weight: 800;
+        font-size: 0.98rem;
+      }
+      .meta .row1 .mono { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+      .ping-good { color: var(--green-deep); }
+      .ping-mid { color: #c98a00; }
+      @media (prefers-color-scheme: dark) { .ping-mid { color: var(--yolk); } }
+      .ping-bad { color: var(--red); }
+      .meta .row2 {
+        margin-top: 3px;
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+        font-family: "JetBrains Mono", monospace;
+        overflow-wrap: anywhere;
+      }
+      .badge-visited {
+        display: inline-block;
+        font-family: inherit;
+        font-size: 0.72rem;
+        font-weight: 800;
+        background: var(--ink-soft);
+        color: var(--surface);
+        border-radius: 999px;
+        padding: 2px 9px;
+        margin-left: 8px;
+        vertical-align: 1px;
+      }
+      a.join {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        min-width: 92px;
+        padding: 10px 18px;
+        border-radius: 12px;
+        background: var(--yolk);
+        color: var(--yolk-ink);
+        font-weight: 800;
+        font-size: 1rem;
+        text-decoration: none;
+        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+      }
+      a.join:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22); }
+
+      .more-btn {
+        width: 100%;
+        min-height: 50px;
+        margin-top: 14px;
+        border-radius: 14px;
+        border: 1.5px solid var(--line);
+        background: var(--surface-2);
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      /* ---------- random hop bar ---------- */
+      .hop-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 12px 16px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: linear-gradient(to top, var(--bg) 72%, transparent);
+        z-index: 10;
+      }
+      .hop-inner { max-width: 1020px; margin: 0 auto; }
+      @media (min-width: 860px) {
+        .hop-bar { position: static; padding: 0; background: none; }
+        .hop-inner { max-width: none; }
+      }
+      .hop-btn {
+        width: 100%;
+        min-height: 60px;
+        border: none;
+        border-radius: 16px;
+        background: var(--yolk);
+        color: var(--yolk-ink);
+        font-size: 1.2rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+        transition: transform 0.06s ease, box-shadow 0.06s ease;
+      }
+      .hop-btn:active:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+      }
+      .hop-msg {
+        margin-top: 8px;
+        text-align: center;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+        min-height: 1.3em;
+      }
+      @media (min-width: 860px) {
+        .hop-msg { text-align: left; }
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        border: 2.5px solid currentColor;
+        border-top-color: transparent;
+        border-radius: 50%;
+        vertical-align: -0.15em;
+        margin-right: 0.45em;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .spinner { animation-duration: 2s; }
+        .fetch-btn, .hop-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <svg class="egg" viewBox="0 0 64 64" role="img" aria-label="卵">
+          <ellipse cx="32" cy="56" rx="22" ry="5" fill="#8a6a3b" opacity="0.55" />
+          <path d="M12 52c6-4 12 2 20-1 8 3 14-3 20 1-2 5-10 7-20 7S14 57 12 52Z" fill="#a67c44" />
+          <path d="M32 4c9 0 17 15 17 28 0 11-7 18-17 18S15 43 15 32C15 19 23 4 32 4Z"
+            fill="#fff8ec" stroke="#d9c9a8" stroke-width="2" />
+          <circle cx="25" cy="24" r="3.4" fill="#f5b301" opacity="0.75" />
+          <circle cx="39" cy="33" r="2.6" fill="#2e9e4f" opacity="0.6" />
+          <circle cx="29" cy="41" r="2.2" fill="#f5b301" opacity="0.6" />
+          <circle cx="41" cy="19" r="1.9" fill="#2e9e4f" opacity="0.5" />
+        </svg>
+        <div>
+          <h1>Steal an Egg <span class="accent">ホップサイト</span></h1>
+          <p>人数の少ない鯖を見つけて、そのまま飛び込もう。</p>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="panel panel-controls" aria-label="検索条件">
+          <button id="fetchBtn" class="fetch-btn" type="button">サーバー取得</button>
+          <p class="fetch-note">
+            Roblox側の制限がきついので、自動更新はしないよ。欲しいタイミングで取得してね。
+          </p>
+
+          <div class="group">
+            <div class="group-label">人数上限</div>
+            <div class="pills" id="playerPills" role="group" aria-label="人数上限"></div>
+          </div>
+
+          <div class="group">
+            <div class="group-label">Ping上限</div>
+            <div class="pills" id="pingPills" role="group" aria-label="Ping上限"></div>
+          </div>
+
+          <div class="group">
+            <div class="group-label">
+              並び替え <span class="hint">ランダムはもう一度押すとシャッフル</span>
+            </div>
+            <div class="pills" id="sortPills" role="group" aria-label="並び替え"></div>
+          </div>
+
+          <div class="history-row">
+            <span class="count" id="visitedCount">訪問済み 0鯖</span>
+            <button id="resetBtn" class="reset-btn" type="button">訪問履歴リセット</button>
+          </div>
+        </section>
+
+        <div>
+          <section class="panel" id="listPanel" aria-label="サーバー一覧">
+            <div class="stats" id="stats" hidden></div>
+            <div class="error-box" id="errorBox" hidden>
+              <div class="error-title">サーバーを取得できなかった</div>
+              <div class="error-text" id="errorText"></div>
+            </div>
+            <div class="empty" id="emptyState">
+              <div class="big" aria-hidden="true">🥚</div>
+              <p id="emptyTitle">まだサーバーを取得してないよ</p>
+              <p class="sub" id="emptySub">「サーバー取得」を押すか、そのまま「ランダムホップ」でもOK。</p>
+            </div>
+            <ul class="servers" id="serverList"></ul>
+            <button id="moreBtn" class="more-btn" type="button" hidden>もっと読む</button>
+          </section>
+
+          <div class="hop-bar">
+            <div class="hop-inner">
+              <button id="hopBtn" class="hop-btn" type="button">🎲 ランダムホップ</button>
+              <div class="hop-msg" id="hopMsg" role="status"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var PLACE_ID = "107778070777162";
+        var VISITED_KEY = "steal-an-egg-hop-visited-v1";
+        var VISITED_MAX = 1000;
+
+        var state = {
+          servers: [],        // {id, playing, maxPlayers, ping, fps, rand}
+          nextCursor: null,
+          fetched: false,
+          loading: false,
+          playerLimit: 2,     // null = 制限なし
+          pingLimit: 200,     // null = 制限なし
+          sort: "players"     // players | ping | random
+        };
+
+        var els = {
+          fetchBtn: document.getElementById("fetchBtn"),
+          hopBtn: document.getElementById("hopBtn"),
+          hopMsg: document.getElementById("hopMsg"),
+          moreBtn: document.getElementById("moreBtn"),
+          resetBtn: document.getElementById("resetBtn"),
+          visitedCount: document.getElementById("visitedCount"),
+          stats: document.getElementById("stats"),
+          errorBox: document.getElementById("errorBox"),
+          errorText: document.getElementById("errorText"),
+          emptyState: document.getElementById("emptyState"),
+          emptyTitle: document.getElementById("emptyTitle"),
+          emptySub: document.getElementById("emptySub"),
+          serverList: document.getElementById("serverList"),
+          listPanel: document.getElementById("listPanel"),
+          playerPills: document.getElementById("playerPills"),
+          pingPills: document.getElementById("pingPills"),
+          sortPills: document.getElementById("sortPills")
+        };
+
+        /* ---------- visited (localStorage) ---------- */
+        function loadVisited() {
+          try {
+            var raw = localStorage.getItem(VISITED_KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return new Set(Array.isArray(arr) ? arr : []);
+          } catch (e) {
+            return new Set();
+          }
+        }
+        var visited = loadVisited();
+
+        function saveVisited() {
+          try {
+            var arr = Array.from(visited);
+            if (arr.length > VISITED_MAX) arr = arr.slice(arr.length - VISITED_MAX);
+            visited = new Set(arr);
+            localStorage.setItem(VISITED_KEY, JSON.stringify(arr));
+          } catch (e) { /* 保存できなくても動作は続ける */ }
+        }
+
+        function markVisited(id) {
+          if (!visited.has(id)) {
+            visited.add(id);
+            saveVisited();
+          }
+        }
+
+        /* ---------- pills ---------- */
+        function buildPills(container, options, getValue, onPick) {
+          options.forEach(function (opt) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pill";
+            btn.textContent = opt.label;
+            btn.dataset.value = opt.value === null ? "none" : String(opt.value);
+            btn.setAttribute("aria-pressed", String(getValue() === opt.value));
+            btn.addEventListener("click", function () {
+              onPick(opt.value);
+              Array.prototype.forEach.call(container.children, function (b) {
+                b.setAttribute("aria-pressed", String(b === btn));
+              });
+              render();
+            });
+            container.appendChild(btn);
+          });
+        }
+
+        buildPills(
+          els.playerPills,
+          [
+            { label: "1人まで", value: 1 },
+            { label: "2人まで", value: 2 },
+            { label: "3人まで", value: 3 },
+            { label: "5人まで", value: 5 },
+            { label: "制限なし", value: null }
+          ],
+          function () { return state.playerLimit; },
+          function (v) { state.playerLimit = v; }
+        );
+
+        buildPills(
+          els.pingPills,
+          [
+            { label: "100msまで", value: 100 },
+            { label: "200msまで", value: 200 },
+            { label: "制限なし", value: null }
+          ],
+          function () { return state.pingLimit; },
+          function (v) { state.pingLimit = v; }
+        );
+
+        buildPills(
+          els.sortPills,
+          [
+            { label: "人数が少ない順", value: "players" },
+            { label: "Pingが低い順", value: "ping" },
+            { label: "ランダム", value: "random" }
+          ],
+          function () { return state.sort; },
+          function (v) {
+            state.sort = v;
+            if (v === "random") reshuffle();
+          }
+        );
+
+        function reshuffle() {
+          state.servers.forEach(function (s) { s.rand = Math.random(); });
+        }
+
+        /* ---------- filtering / sorting ---------- */
+        function matches(s) {
+          if (state.playerLimit !== null && s.playing > state.playerLimit) return false;
+          if (state.pingLimit !== null) {
+            if (typeof s.ping !== "number" || s.ping > state.pingLimit) return false;
+          }
+          return true;
+        }
+
+        function visibleServers() {
+          var list = state.servers.filter(matches);
+          if (state.sort === "players") {
+            list.sort(function (a, b) {
+              return a.playing - b.playing || pingVal(a) - pingVal(b);
+            });
+          } else if (state.sort === "ping") {
+            list.sort(function (a, b) {
+              return pingVal(a) - pingVal(b) || a.playing - b.playing;
+            });
+          } else {
+            list.sort(function (a, b) { return a.rand - b.rand; });
+          }
+          return list;
+        }
+
+        function pingVal(s) {
+          return typeof s.ping === "number" ? s.ping : Infinity;
+        }
+
+        function joinUrl(id) {
+          return "roblox://placeId=" + PLACE_ID + "&gameInstanceId=" + encodeURIComponent(id);
+        }
+
+        /* ---------- rendering ---------- */
+        function render() {
+          els.visitedCount.textContent = "訪問済み " + visited.size + "鯖";
+
+          var list = visibleServers();
+          var unvisited = list.filter(function (s) { return !visited.has(s.id); }).length;
+
+          if (state.fetched) {
+            els.stats.hidden = false;
+            els.stats.textContent = "";
+            els.stats.appendChild(statItem("取得", state.servers.length, "鯖"));
+            els.stats.appendChild(statItem("条件一致", list.length, "鯖"));
+            els.stats.appendChild(statItem("未訪問", unvisited, "鯖"));
+          } else {
+            els.stats.hidden = true;
+          }
+
+          els.serverList.textContent = "";
+          list.forEach(function (s) {
+            els.serverList.appendChild(serverRow(s));
+          });
+
+          if (list.length > 0) {
+            els.emptyState.hidden = true;
+          } else {
+            els.emptyState.hidden = false;
+            if (!state.fetched) {
+              els.emptyTitle.textContent = "まだサーバーを取得してないよ";
+              els.emptySub.textContent = "「サーバー取得」を押すか、そのまま「ランダムホップ」でもOK。";
+            } else if (state.servers.length === 0) {
+              els.emptyTitle.textContent = "サーバーが1つも返ってこなかった";
+              els.emptySub.textContent = "少し待ってからもう一度取得してみて。";
+            } else {
+              els.emptyTitle.textContent = "条件に合う鯖がないよ";
+              els.emptySub.textContent = state.nextCursor
+                ? "「もっと読む」で次のページを探すか、条件をゆるめてみて。"
+                : "人数やPingの上限をゆるめてみて。";
+            }
+          }
+
+          els.moreBtn.hidden = !(state.fetched && state.nextCursor);
+          els.fetchBtn.textContent = state.fetched ? "サーバー再取得" : "サーバー取得";
+        }
+
+        function statItem(label, num, unit) {
+          var span = document.createElement("span");
+          var dim = document.createElement("span");
+          dim.className = "dim";
+          dim.textContent = label + " ";
+          var n = document.createElement("span");
+          n.className = "num";
+          n.textContent = String(num);
+          span.appendChild(dim);
+          span.appendChild(n);
+          span.appendChild(document.createTextNode(unit));
+          return span;
+        }
+
+        function serverRow(s) {
+          var isVisited = visited.has(s.id);
+          var li = document.createElement("li");
+          li.className = "server" + (isVisited ? " visited" : "");
+
+          var players = document.createElement("div");
+          players.className = "players";
+          var now = document.createElement("div");
+          now.className = "now" + (s.playing <= 1 ? " solo" : "");
+          now.textContent = String(s.playing);
+          var cap = document.createElement("div");
+          cap.className = "cap";
+          cap.textContent = "/ " + s.maxPlayers + "人";
+          players.appendChild(now);
+          players.appendChild(cap);
+
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          var row1 = document.createElement("div");
+          row1.className = "row1";
+
+          var ping = document.createElement("span");
+          if (typeof s.ping === "number") {
+            ping.className = "mono " + (s.ping <= 80 ? "ping-good" : s.ping <= 150 ? "ping-mid" : "ping-bad");
+            ping.textContent = "Ping " + Math.round(s.ping) + "ms";
+          } else {
+            ping.className = "mono";
+            ping.textContent = "Ping —";
+          }
+          var fps = document.createElement("span");
+          fps.className = "mono";
+          fps.textContent = "FPS " + (typeof s.fps === "number" ? Math.round(s.fps) : "—");
+          row1.appendChild(ping);
+          row1.appendChild(fps);
+
+          var row2 = document.createElement("div");
+          row2.className = "row2";
+          row2.textContent = s.id;
+          if (isVisited) {
+            var badge = document.createElement("span");
+            badge.className = "badge-visited";
+            badge.textContent = "訪問済み";
+            row2.appendChild(badge);
+          }
+
+          meta.appendChild(row1);
+          meta.appendChild(row2);
+
+          var join = document.createElement("a");
+          join.className = "join";
+          join.href = joinUrl(s.id);
+          join.textContent = "参加";
+          join.setAttribute("aria-label", s.playing + "人のサーバーに参加");
+          join.addEventListener("click", function () {
+            markVisited(s.id);
+            // roblox:// への遷移を邪魔しないよう、描画は少し遅らせる
+            setTimeout(render, 300);
+          });
+
+          li.appendChild(players);
+          li.appendChild(meta);
+          li.appendChild(join);
+          return li;
+        }
+
+        /* ---------- fetching ---------- */
+        function setLoading(on, which) {
+          state.loading = on;
+          els.fetchBtn.disabled = on;
+          els.moreBtn.disabled = on;
+          els.hopBtn.disabled = on;
+          if (on) {
+            var label = which === "more" ? "読み込み中…" : "取得中…";
+            var btn = which === "more" ? els.moreBtn : els.fetchBtn;
+            btn.textContent = "";
+            var sp = document.createElement("span");
+            sp.className = "spinner";
+            btn.appendChild(sp);
+            btn.appendChild(document.createTextNode(label));
+            if (which === "hop") {
+              els.hopBtn.textContent = "";
+              var sp2 = document.createElement("span");
+              sp2.className = "spinner";
+              els.hopBtn.appendChild(sp2);
+              els.hopBtn.appendChild(document.createTextNode("鯖を探してる…"));
+            }
+          } else {
+            els.moreBtn.textContent = "もっと読む";
+            els.hopBtn.textContent = "🎲 ランダムホップ";
+            render(); // fetchBtnのラベルも戻す
+          }
+        }
+
+        function showError(message) {
+          els.errorText.textContent = message;
+          els.errorBox.hidden = false;
+        }
+        function clearError() {
+          els.errorBox.hidden = true;
+          els.errorText.textContent = "";
+        }
+
+        function fetchServers(cursor) {
+          var url = "/api/servers" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : "");
+          return fetch(url, { headers: { "Accept": "application/json" } })
+            .then(function (res) {
+              return res.text().then(function (text) {
+                var json = null;
+                try { json = JSON.parse(text); } catch (e) { /* JSONじゃない */ }
+                if (json && typeof json.error === "string" && json.error) {
+                  throw new Error(json.error);
+                }
+                if (!res.ok) {
+                  var detail = text && text.length <= 300 ? text.trim() : "";
+                  throw new Error("HTTP " + res.status + (detail ? ": " + detail : ""));
+                }
+                if (!json || !Array.isArray(json.data)) {
+                  throw new Error("レスポンスの形式が想定と違う: " + (text || "").slice(0, 300));
+                }
+                return json;
+              });
+            });
+        }
+
+        function ingest(json, append) {
+          var seen = new Set(append ? state.servers.map(function (s) { return s.id; }) : []);
+          var fresh = [];
+          json.data.forEach(function (d) {
+            if (!d || typeof d.id !== "string" || seen.has(d.id)) return;
+            seen.add(d.id);
+            fresh.push({
+              id: d.id,
+              playing: typeof d.playing === "number" ? d.playing : 0,
+              maxPlayers: typeof d.maxPlayers === "number" ? d.maxPlayers : "?",
+              ping: typeof d.ping === "number" ? d.ping : null,
+              fps: typeof d.fps === "number" ? d.fps : null,
+              rand: Math.random()
+            });
+          });
+          state.servers = append ? state.servers.concat(fresh) : fresh;
+          state.nextCursor = json.nextPageCursor || null;
+          state.fetched = true;
+        }
+
+        function scrollToList() {
+          // スマホでは条件パネルの下に一覧があるので、結果が見える位置へ寄せる
+          if (window.innerWidth < 860) {
+            els.listPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+
+        function loadFirst() {
+          if (state.loading) return Promise.resolve(false);
+          clearError();
+          els.hopMsg.textContent = "";
+          setLoading(true, "fetch");
+          return fetchServers(null)
+            .then(function (json) {
+              ingest(json, false);
+              return true;
+            })
+            .catch(function (err) {
+              showError(err && err.message ? err.message : String(err));
+              return false;
+            })
+            .then(function (ok) {
+              setLoading(false);
+              scrollToList();
+              return ok;
+            });
+        }
+
+        function loadMore() {
+          if (state.loading || !state.nextCursor) return;
+          clearError();
+          setLoading(true, "more");
+          fetchServers(state.nextCursor)
+            .then(function (json) { ingest(json, true); })
+            .catch(function (err) {
+              showError(err && err.message ? err.message : String(err));
+            })
+            .then(function () { setLoading(false); });
+        }
+
+        /* ---------- random hop ---------- */
+        function randomHop() {
+          if (state.loading) return;
+          var pickAndGo = function () {
+            var candidates = visibleServers().filter(function (s) { return !visited.has(s.id); });
+            if (candidates.length === 0) {
+              var anyMatch = visibleServers().length > 0;
+              els.hopMsg.textContent = anyMatch
+                ? "条件に合う未訪問の鯖がもうないよ。「もっと読む」か条件をゆるめてみて。"
+                : "条件に合う鯖がなかったよ。条件をゆるめるか、もう一度取得してみて。";
+              return;
+            }
+            var target = candidates[Math.floor(Math.random() * candidates.length)];
+            markVisited(target.id);
+            els.hopMsg.textContent =
+              target.playing + "人 / Ping " +
+              (typeof target.ping === "number" ? Math.round(target.ping) + "ms" : "—") +
+              " の鯖へホップ！";
+            render();
+            window.location.href = joinUrl(target.id);
+          };
+
+          if (!state.fetched) {
+            setLoading(true, "hop");
+            clearError();
+            fetchServers(null)
+              .then(function (json) {
+                ingest(json, false);
+                setLoading(false);
+                pickAndGo();
+              })
+              .catch(function (err) {
+                setLoading(false);
+                showError(err && err.message ? err.message : String(err));
+                scrollToList();
+              });
+          } else {
+            pickAndGo();
+          }
+        }
+
+        /* ---------- events ---------- */
+        els.fetchBtn.addEventListener("click", loadFirst);
+        els.moreBtn.addEventListener("click", loadMore);
+        els.hopBtn.addEventListener("click", randomHop);
+
+        var resetArmed = false;
+        var resetTimer = null;
+        els.resetBtn.addEventListener("click", function () {
+          if (!resetArmed) {
+            resetArmed = true;
+            els.resetBtn.textContent = "本当に消す？もう一度押して";
+            els.resetBtn.classList.add("confirm");
+            resetTimer = setTimeout(function () {
+              resetArmed = false;
+              els.resetBtn.textContent = "訪問履歴リセット";
+              els.resetBtn.classList.remove("confirm");
+            }, 4000);
+            return;
+          }
+          clearTimeout(resetTimer);
+          resetArmed = false;
+          visited = new Set();
+          saveVisited();
+          els.resetBtn.textContent = "訪問履歴リセット";
+          els.resetBtn.classList.remove("confirm");
+          els.hopMsg.textContent = "訪問履歴をリセットしたよ。";
+          render();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
